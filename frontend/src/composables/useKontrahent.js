@@ -10,8 +10,8 @@ export function useKontrahent() {
     page: 1,
     rowsPerPage: 20,
     rowsNumber: 0,
-    sortBy: 'kod',
-    descending: false,
+    // sortBy: 'kod',
+    // descending: false,
   })
 
   let requestId = 0
@@ -26,7 +26,7 @@ export function useKontrahent() {
       const response = await kontrahentService.getAll({
         page: pagination.value.page - 1,
         size: pagination.value.rowsPerPage,
-        sort: `${pagination.value.sortBy || 'kod'},${pagination.value.descending ? 'desc' : 'asc'}`,
+        // sort: `${pagination.value.sortBy || 'kod'},${pagination.value.descending ? 'desc' : 'asc'}`,
       })
 
       if (currentRequest !== requestId) return
@@ -58,6 +58,10 @@ export function useKontrahent() {
     await loadKntList()
   }
 
+  async function createKontrahent(kontrahent) {
+    return kontrahentService.create(kontrahent)
+  }
+
   return {
     kontrahenci,
     loading,
@@ -66,5 +70,6 @@ export function useKontrahent() {
     loadKntList,
     refreshKntList,
     changePagination,
+    createKontrahent,
   }
 }

@@ -42,27 +42,77 @@ q-page
 
       .q-pa-md.text-grey(v-else)
         | Wybierz kontrahenta z listy.
+
+  //- Formularz kontrahenta
+  TmsFormDialog(
+    v-model="formVisible"
+    :title="formTitle"
+    :submit-label="formSubmitLabel"
+    :loading="formLoading"
+    icon="business"
+    size="lg"
+    @submit="submitKontrahentForm"
+    @cancel="closeKontrahentForm"
+  )
+    KontrahentForm(v-model="formKontrahent")
+    template(#footer-left)
+      .text-caption.text-grey
+        | * Pola wymagane
+    template(#actions)
+      TmsButton(label="GUS")
+      q-btn(
+        label="GUS"
+        icon="download"
+        color="secondary"
+      )
+      q-btn(
+        label="Wyczyść"
+        icon="clear"
+        color="primary"
+      )
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useKontrahent } from '../../composables/useKontrahent.js'
 import TmsWorkspace from '../../components/workspace/TmsWorkspace.vue'
 import KontrahenciList from './components/KontrahenciList.vue'
+import KontrahentForm from './components/KontrahentForm.vue'
+import TmsFormDialog from '../../components/forms/TmsFormDialog.vue'
+import TmsButton from '../../components/buttons/TmsButton.vue'
+import { kontrahentService } from '@/services/kontrahentService'
+import { useQuasar } from 'quasar'
 // import KontrahenciDetails from './KontrahenciDetails.vue'
+
+defineOptions({
+  name: 'KontrahenciPage',
+})
 
 const { kontrahenci, error, loadKntList, refreshKntList } = useKontrahent()
 const selectedKontrahent = ref(null)
+const $q = useQuasar()
 
 const actions = [
   {
     name: 'add',
     label: 'Dodaj',
     icon: 'add',
-    click: () => console.log('%c Dodawanie kontrahenta', 'color: green; font-size: 18px'),
+    click: () => openKontrahentForm('create'),
   },
-  { name: 'edit', label: 'Edytuj', icon: 'edit', disabled: true },
-  { name: 'clone', label: 'Klonuj', icon: 'content_copy', disabled: true },
+  {
+    name: 'edit',
+    label: 'Edytuj',
+    icon: 'edit',
+    disabled: true,
+    click: () => openKontrahentForm('edit', selectedKontrahent.value),
+  },
+  {
+    name: 'clone',
+    label: 'Klonuj',
+    icon: 'content_copy',
+    disabled: true,
+    click: () => openKontrahentForm('clone', selectedKontrahent.value),
+  },
   { name: 'delete', label: 'Usuń', icon: 'delete', color: 'negative', disabled: true },
   { name: 'filter', label: 'Filtry', icon: 'filter_alt' },
   { name: 'report', label: 'Raport', icon: 'bar_chart' },
@@ -105,6 +155,21 @@ const detailActions = {
   ],
 }
 
+const formMode = ref('create')
+const formKontrahent = ref(null)
+const formVisible = ref(false)
+const formLoading = ref(false)
+
+const formTitle = computed(() => {
+  const titles = {
+    create: 'Dodawanie kontrahenta',
+    edit: 'Edycja kontrahenta',
+    clone: 'Klonowanie kontrahenta',
+  }
+
+  return titles[formMode.value]
+})
+
 function selectKontrahent(kontrahent) {
   selectedKontrahent.value = kontrahent
 }
@@ -116,7 +181,102 @@ function handleSearch(value) {
 
 function editKontrahent(kontrahent) {
   console.log('Edytowanie kontrahenta:', kontrahent)
+  openKontrahentForm('edit', kontrahent)
+}
+
+function openKontrahentForm(mode, kontrahent = null) {
+  if (formVisible.value) return
+
+  if (mode !== 'create' && !kontrahent) return
+
+  formMode.value = mode
+
+  const form = createEmptyKontrahent()
+
+  if (mode === 'edit' || mode === 'clone') {
+    Object.keys(form).forEach((key) => {
+      form[key] = kontrahent[key] ?? form[key]
+    })
+  }
+
+  if (mode === 'clone') {
+    form.kod = ''
+  }
+
+  formKontrahent.value = form
+  formVisible.value = true
+}
+
+function closeKontrahentForm() {
+  if (formLoading.value) return
+  formVisible.value = false
+}
+
+const formSubmitLabel = computed(() => {
+  // create(formKontrahent.value )
+  const labels = {
+    create: 'Dodaj kontrahenta',
+    edit: 'Zapisz zmiany',
+    clone: 'Utwórz kopię',
+  }
+
+  return labels[formMode.value]
+})
+
+function createEmptyKontrahent() {
+  return {
+    kod: '',
+    nazwa: '',
+    nipKraj: '',
+    nip: '',
+    regon: '',
+    vatEu: '',
+    adresKodPocztowy: '',
+    adresMiasto: '',
+    adresUlica: '',
+    adresNrBudynku: '',
+    adresNrLokalu: '',
+    email: '',
+    telefon: '',
+    website: '',
+    status: 1,
+    uwagi: '',
+    typ: 'dupa',
+  }
+}
+
+async function submitKontrahentForm() {
+  if (formLoading.value) return
+
+  formLoading.value = true
+
+  try {
+    await kontrahentService.create(formKontrahent.value)
+
+    formVisible.value = false
+
+    $q.notify({
+      type: 'positive',
+      message: 'Kontrahent dodany',
+      position: 'top-right',
+    })
+  } catch (error) {
+    console.log('%c Błąd zapisu kontrahenta:', 'color: red; font-size: 20px;', error)
+    $q.notify({
+      type: 'negative',
+      message: error.response?.data?.message || 'Nie udało się dodać kontrahenta',
+      position: 'top-right',
+    })
+  } finally {
+    formLoading.value = false
+  }
+
+  if (!formVisible.value) {
+    await refreshKntList()
+  }
 }
 </script>
 
 <style scoped lang="scss"></style>
+
+// Brh49k9&c#fsi
