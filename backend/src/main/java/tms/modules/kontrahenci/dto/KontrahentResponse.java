@@ -21,5 +21,6 @@ public record KontrahentResponse(
         short status,
         String uwagi,
         LocalDateTime dataDodania,
-        LocalDateTime dataOstatniejModyfikacji
+        LocalDateTime dataOstatniejModyfikacji,
+        KontrahentTypResponse typ
         ) {}

@@ -3,9 +3,11 @@ package tms.modules.kontrahenci;
 import org.mapstruct.*;
 import tms.common.mapper.TmsMapperConfig;
 import tms.model.tables.Kontrahent;
+import tms.model.tables.TypKontrahenta;
 import tms.modules.kontrahenci.dto.KontrahentPatchRequest;
 import tms.modules.kontrahenci.dto.KontrahentRequest;
 import tms.modules.kontrahenci.dto.KontrahentResponse;
+import tms.modules.kontrahenci.dto.KontrahentTypResponse;
 
 /**
  * Klasa dla encji Kontrahent, która wyklucza pola podczas zapisu w bazie.
@@ -19,10 +21,12 @@ import tms.modules.kontrahenci.dto.KontrahentResponse;
 public interface KontrahentMapper {
 
     KontrahentResponse toResponse(Kontrahent kontrahent);
+    KontrahentTypResponse toResponse(TypKontrahenta typ);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "dataDodania", ignore = true)
     @Mapping(target = "dataOstatniejModyfikacji", ignore = true)
+    @Mapping(target = "typ", ignore = true)
     Kontrahent toEntity(KontrahentRequest request);
 
     @InheritConfiguration(name = "toEntity")
@@ -35,6 +39,7 @@ public interface KontrahentMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "dataDodania", ignore = true)
     @Mapping(target = "dataOstatniejModyfikacji", ignore = true)
+    @Mapping(target = "typ", ignore = true)
     void patchEntity(KontrahentPatchRequest request, @MappingTarget Kontrahent kontrahent);
 
 }

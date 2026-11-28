@@ -75,4 +75,8 @@ public class Kontrahent {
     @Column(name = "DATA_OSTATNIEJ_MODYFIKACJI")
     private LocalDateTime dataOstatniejModyfikacji;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "FK_TYP_KNT")
+    private TypKontrahenta typ;
+
 }
