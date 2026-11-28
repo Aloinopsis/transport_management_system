@@ -92,7 +92,7 @@ const { kontrahenci, error, loadKntList, refreshKntList } = useKontrahent()
 const selectedKontrahent = ref(null)
 const $q = useQuasar()
 
-const actions = [
+const actions = computed(() => [
   {
     name: 'add',
     label: 'Dodaj',
@@ -103,17 +103,23 @@ const actions = [
     name: 'edit',
     label: 'Edytuj',
     icon: 'edit',
-    disabled: true,
+    disabled: !selectedKontrahent.value,
     click: () => openKontrahentForm('edit', selectedKontrahent.value),
   },
   {
     name: 'clone',
     label: 'Klonuj',
     icon: 'content_copy',
-    disabled: true,
+    disabled: !selectedKontrahent.value,
     click: () => openKontrahentForm('clone', selectedKontrahent.value),
   },
-  { name: 'delete', label: 'Usuń', icon: 'delete', color: 'negative', disabled: true },
+  {
+    name: 'delete',
+    label: 'Usuń',
+    icon: 'delete',
+    color: 'negative',
+    disabled: !selectedKontrahent.value,
+  },
   { name: 'filter', label: 'Filtry', icon: 'filter_alt' },
   { name: 'report', label: 'Raport', icon: 'bar_chart' },
   {
@@ -122,7 +128,7 @@ const actions = [
     icon: 'refresh',
     click: refreshKntList,
   },
-]
+])
 
 const tabs = [
   { name: 'profile', label: 'Profil', icon: 'business' },
@@ -135,7 +141,7 @@ const tabs = [
   { name: 'history', label: 'Historia', icon: 'history' },
 ]
 
-const detailActions = {
+const detailActions = computed(() => ({
   profile: [
     {
       name: 'edit',
@@ -153,7 +159,7 @@ const detailActions = {
     { name: 'upload', label: 'Dodaj dokument', icon: 'upload_file' },
     { name: 'download', label: 'Pobierz dokument', icon: 'download' },
   ],
-}
+}))
 
 const formMode = ref('create')
 const formKontrahent = ref(null)
