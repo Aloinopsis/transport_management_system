@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -25,10 +26,10 @@ public class KontrahentController {
 
     private final KontrahentService service;
 
-    @Operation(description = "Zwraca listę kontrahentów posortowanych po kodzie")
+    @Operation(description = "Zwraca listę kontrahentów posortowanych po ID malejąco")
     @GetMapping
     public Page<KontrahentResponse> findAll(
-            @PageableDefault(size = 100, sort = "kod")
+            @PageableDefault(size = 100, sort = "id", direction = Sort.Direction.DESC)
             Pageable pageable) {
         return service.findAll(pageable);
     }
