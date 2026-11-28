@@ -3,4 +3,8 @@
     .text-h5 Zlecenia
 </template>
 
-<script setup></script>
+<script setup>
+defineOptions({
+  name: 'ZleceniaPage',
+})
+</script>

@@ -3,4 +3,8 @@ q-page(padding)
   .text-h5.q-mb-md Transporty
 </template>
 
-<script setup></script>
+<script setup>
+defineOptions({
+  name: 'TransportyPage',
+})
+</script>

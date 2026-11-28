@@ -3,4 +3,8 @@ q-page
   .text-h5.q-mb-md Dokumenty
 </template>
 
-<script setup></script>
+<script setup>
+defineOptions({
+  name: 'DokumentyPage',
+})
+</script>

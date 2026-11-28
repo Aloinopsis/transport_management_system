@@ -3,4 +3,8 @@ q-page(padding)
   .text-h5.q-mb-md Raporty
 </template>
 
-<script setup></script>
+<script setup>
+defineOptions({
+  name: 'RaportyPage',
+})
+</script>
