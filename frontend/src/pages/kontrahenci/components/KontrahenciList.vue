@@ -46,6 +46,13 @@ const emit = defineEmits(['select', 'request'])
 
 const columns = [
   {
+    name: 'id',
+    label: 'Id',
+    field: 'id',
+    align: 'left',
+    sortable: true,
+  },
+  {
     name: 'kod',
     label: 'Kod',
     field: 'kod',
@@ -89,6 +96,13 @@ const columns = [
     name: 'status',
     label: 'Status',
     field: 'status',
+    align: 'center',
+    sortable: true,
+  },
+  {
+    name: 'typ',
+    label: 'Typ',
+    field: (row) => row.typ?.nazwa ?? '',
     align: 'center',
     sortable: true,
   },
