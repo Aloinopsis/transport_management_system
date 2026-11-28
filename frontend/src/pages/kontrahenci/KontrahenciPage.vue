@@ -247,7 +247,7 @@ function createEmptyKontrahent() {
     website: '',
     status: 1,
     uwagi: '',
-    typ: 'dupa',
+    typ: null,
   }
 }
 
@@ -257,7 +257,11 @@ async function submitKontrahentForm() {
   formLoading.value = true
 
   try {
-    await kontrahentService.create(formKontrahent.value)
+    if (formMode.value === 'edit') {
+      await kontrahentService.update(selectedKontrahent.value.id, formKontrahent.value)
+    } else {
+      await kontrahentService.create(formKontrahent.value)
+    }
 
     formVisible.value = false
 
