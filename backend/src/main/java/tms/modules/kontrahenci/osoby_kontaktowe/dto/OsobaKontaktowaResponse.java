@@ -11,8 +11,8 @@ public record OsobaKontaktowaResponse(
     String dzial,
     String email,
     String telefon,
-    String telefon_dodatkowy,
-    short aktywny,
+    String telefonDodatkowy,
+    Short aktywny,
     String uwagi,
     LocalDateTime dataDodania,
     LocalDateTime dataOstatniejModyfikacji
