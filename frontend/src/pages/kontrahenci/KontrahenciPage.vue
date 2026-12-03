@@ -22,24 +22,14 @@ q-page
         @select="selectKontrahent"
       )
 
-    //- PRAWY PANEL - SZCZEGÓŁY KONTRAHENTA
+    //- PRAWY PANEL - TABKI
 
     template(#detail-content="{ activeTab }")
-      .q-pa-md(v-if="selectedKontrahent")
-        template(v-if="activeTab === 'profile'")
-          .text-h6 {{ selectedKontrahent.nazwa }}
-          q-separator.q-my-md
-
-          div Kod: {{ selectedKontrahent.kod }}
-          div NIP: {{ selectedKontrahent.nip }}
-          div REGON: {{ selectedKontrahent.regon }}
-          div Miasto: {{ selectedKontrahent.adresMiasto }}
-          div Telefon: {{ selectedKontrahent.telefon }}
-          div E-mail: {{ selectedKontrahent.email }}
-
-        template(v-else)
-          .text-grey
-            | Zakładka w przygotowaniu: {{ activeTab }}
+      component(
+        v-if="selectedKontrahent"
+        :is="getTabComponent(activeTab)"
+        :kontrahent="selectedKontrahent"
+      )
 
       .q-pa-md.text-grey(v-else)
         | Wybierz kontrahenta z listy.
@@ -86,7 +76,7 @@ q-page
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, defineAsyncComponent } from 'vue'
 import { useKontrahent } from '../../composables/useKontrahent.js'
 import TmsWorkspace from '../../components/workspace/TmsWorkspace.vue'
 import KontrahenciList from './components/KontrahenciList.vue'
@@ -149,14 +139,54 @@ const actions = computed(() => [
 ])
 
 const tabs = [
-  { name: 'profile', label: 'Profil', icon: 'business' },
-  { name: 'contacts', label: 'Osoby kontaktowe', icon: 'people' },
-  { name: 'addresses', label: 'Adresy', icon: 'place' },
-  { name: 'invoices', label: 'Faktury', icon: 'receipt_long' },
-  { name: 'contracts', label: 'Umowy', icon: 'description' },
-  { name: 'documents', label: 'Dokumenty', icon: 'folder' },
-  { name: 'notes', label: 'Uwagi', icon: 'chat' },
-  { name: 'history', label: 'Historia', icon: 'history' },
+  {
+    name: 'profile',
+    label: 'Profil',
+    icon: 'business',
+    component: defineAsyncComponent(() => import('./components/tabs/KontrahentProfileTab.vue')),
+  },
+  {
+    name: 'contacts',
+    label: 'Osoby kontaktowe',
+    icon: 'people',
+    component: defineAsyncComponent(() => import('./components/tabs/KontrahentContactsTab.vue')),
+  },
+  {
+    name: 'addresses',
+    label: 'Adresy',
+    icon: 'place',
+    component: defineAsyncComponent(() => import('./components/tabs/KontrahentAddressesTab.vue')),
+  },
+  {
+    name: 'invoices',
+    label: 'Faktury',
+    icon: 'receipt_long',
+    component: defineAsyncComponent(() => import('./components/tabs/KontrahentInvoicesTab.vue')),
+  },
+  {
+    name: 'contracts',
+    label: 'Umowy',
+    icon: 'description',
+    component: defineAsyncComponent(() => import('./components/tabs/KontrahentContractsTab.vue')),
+  },
+  {
+    name: 'documents',
+    label: 'Dokumenty',
+    icon: 'folder',
+    component: defineAsyncComponent(() => import('./components/tabs/KontrahentDocumentsTab.vue')),
+  },
+  {
+    name: 'notes',
+    label: 'Uwagi',
+    icon: 'chat',
+    component: defineAsyncComponent(() => import('./components/tabs/KontrahentNotesTab.vue')),
+  },
+  {
+    name: 'history',
+    label: 'Historia',
+    icon: 'history',
+    component: defineAsyncComponent(() => import('./components/tabs/KontrahentHistoryTab.vue')),
+  },
 ]
 
 const detailActions = computed(() => ({
@@ -372,6 +402,10 @@ async function confirmDelete() {
       position: 'top-right',
     })
   }
+}
+
+function getTabComponent(tabName) {
+  return tabs.find((tab) => tab.name === tabName)?.component
 }
 </script>
 
