@@ -18,6 +18,7 @@ q-page
         ) {{ error }}
       KontrahenciList(
         :kontrahenci="kontrahenci"
+        :selected-id="selectedKontrahent?.id"
         @select="selectKontrahent"
       )
 
@@ -70,6 +71,18 @@ q-page
         icon="clear"
         color="primary"
       )
+  TmsConfirmDialog(
+    v-model="confirmVisible"
+    title="Usuwanie kontrahenta"
+    :message="confirmMessage"
+    :loading="confirmLoading"
+    icon="delete_forever"
+    color="negative"
+    cancel-label="Anuluj"
+    ok-label="Usuń"
+    @ok="confirmDelete"
+    @cancel="closeDeleteDialog"
+  )
 </template>
 
 <script setup>
@@ -79,6 +92,7 @@ import TmsWorkspace from '../../components/workspace/TmsWorkspace.vue'
 import KontrahenciList from './components/KontrahenciList.vue'
 import KontrahentForm from './components/KontrahentForm.vue'
 import TmsFormDialog from '../../components/forms/TmsFormDialog.vue'
+import TmsConfirmDialog from '../../components/forms/TmsConfirmDialog.vue'
 import TmsButton from '../../components/buttons/TmsButton.vue'
 import { kontrahentService } from '@/services/kontrahentService'
 import { useQuasar } from 'quasar'
@@ -97,12 +111,14 @@ const actions = computed(() => [
     name: 'add',
     label: 'Dodaj',
     icon: 'add',
+    color: 'green',
     click: () => openKontrahentForm('create'),
   },
   {
     name: 'edit',
     label: 'Edytuj',
     icon: 'edit',
+    color: 'orange',
     disabled: !selectedKontrahent.value,
     click: () => openKontrahentForm('edit', selectedKontrahent.value),
   },
@@ -110,6 +126,7 @@ const actions = computed(() => [
     name: 'clone',
     label: 'Klonuj',
     icon: 'content_copy',
+    color: 'blue',
     disabled: !selectedKontrahent.value,
     click: () => openKontrahentForm('clone', selectedKontrahent.value),
   },
@@ -117,8 +134,9 @@ const actions = computed(() => [
     name: 'delete',
     label: 'Usuń',
     icon: 'delete',
-    color: 'negative',
+    color: 'red',
     disabled: !selectedKontrahent.value,
+    click: () => openDeleteDialog(selectedKontrahent.value),
   },
   { name: 'filter', label: 'Filtry', icon: 'filter_alt' },
   { name: 'report', label: 'Raport', icon: 'bar_chart' },
@@ -165,6 +183,13 @@ const formMode = ref('create')
 const formKontrahent = ref(null)
 const formVisible = ref(false)
 const formLoading = ref(false)
+const confirmVisible = ref(false)
+const confirmLoading = ref(false)
+const kontrahentToDelete = ref(null)
+
+const confirmMessage = computed(
+  () => `Czy na pewno chcesz usunąć kontrahenta „${kontrahentToDelete.value?.nazwa ?? ''}”?`,
+)
 
 const formTitle = computed(() => {
   const titles = {
@@ -285,8 +310,77 @@ async function submitKontrahentForm() {
     await refreshKntList()
   }
 }
+
+function openDeleteDialog(kontrahent) {
+  if (!kontrahent || confirmLoading.value) return
+
+  kontrahentToDelete.value = kontrahent
+  confirmVisible.value = true
+}
+
+// function closeDeleteDialog() {
+//   if (confirmLoading.value) return
+
+//   confirmVisible.value = false
+//   kontrahentToDelete.value = null
+// }
+
+async function confirmDelete() {
+  if (confirmLoading.value || !kontrahentToDelete.value) return
+
+  const id = kontrahentToDelete.value.id
+
+  confirmLoading.value = true
+
+  try {
+    await kontrahentService.delete(id)
+  } catch (error) {
+    console.error('Błąd usuwania kontrahenta:', error)
+
+    $q.notify({
+      type: 'negative',
+      message: error.response?.data?.message || 'Nie udało się usunąć kontrahenta',
+      position: 'top-right',
+    })
+
+    return
+  } finally {
+    confirmLoading.value = false
+  }
+
+  confirmVisible.value = false
+  kontrahentToDelete.value = null
+
+  if (selectedKontrahent.value?.id === id) {
+    selectedKontrahent.value = null
+  }
+
+  $q.notify({
+    type: 'positive',
+    message: 'Kontrahent został usunięty',
+    position: 'top-right',
+  })
+
+  try {
+    await refreshKntList()
+  } catch (error) {
+    console.error('Błąd odświeżania listy:', error)
+
+    $q.notify({
+      type: 'warning',
+      message: 'Kontrahent został usunięty, ale nie udało się odświeżyć listy',
+      position: 'top-right',
+    })
+  }
+}
 </script>
 
 <style scoped lang="scss"></style>
 
-// Brh49k9&c#fsi
+<!-- $q.dialog({ title: 'Potwierdzenie', message: `Czy na pewno chcesz usunąć kontrahenta
+${kontrahent.nazwa}?`, cancel: true, persistent: true, }).onOk(async () => { try { await
+kontrahentService.delete(kontrahent.id) $q.notify({ type: 'positive', message: 'Kontrahent
+usunięty', position: 'top-right', }) await refreshKntList() } catch (error) { console.log('%c Błąd
+usuwania kontrahenta:', 'color: red; font-size: 20px;', error) $q.notify({ type: 'negative',
+message: error.response?.data?.message || 'Nie udało się usunąć kontrahenta', position: 'top-right',
+}) } }) -->

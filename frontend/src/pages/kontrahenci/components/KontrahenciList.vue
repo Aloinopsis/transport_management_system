@@ -1,24 +1,25 @@
 <template lang="pug">
 .column.no-wrap.full-height
-  q-table.col(
+  q-table.col.tms-table(
     title="Lista kontrahentów"
+    row-key="id"
     :rows="kontrahenci"
     :columns="columns"
-    row-key="id"
     :loading="loading"
     :pagination="pagination"
     :rows-per-page-options="[10, 20, 50, 100]"
+    :table-row-class-fn="getRowClass"
     binary-state-sort
     flat
     dense
-    virtual-scroll
+    virtual-scroll``
     @request="emit('request', $event)"
     @row-click="selectRow"
   )
     template(#body-cell-status="props")
       q-td(:props="props")
         q-badge(
-          :color="props.value === 1 ? 'positive' : 'grey'"
+          :color="props.value === 1 ? 'positive' : 'negative'"
         ) {{ props.value === 1 ? 'Aktywny' : 'Nieaktywny' }}
 
     template(#no-data)
@@ -27,7 +28,7 @@
 </template>
 
 <script setup>
-defineProps({
+const props = defineProps({
   kontrahenci: {
     type: Array,
     default: () => [],
@@ -39,6 +40,10 @@ defineProps({
   pagination: {
     type: Object,
     required: true,
+  },
+  selectedId: {
+    type: Number,
+    default: null,
   },
 })
 
@@ -110,5 +115,9 @@ const columns = [
 
 function selectRow(event, row) {
   emit('select', row)
+}
+
+function getRowClass(row) {
+  return row.id === props.selectedId ? 'selected-row' : ''
 }
 </script>
