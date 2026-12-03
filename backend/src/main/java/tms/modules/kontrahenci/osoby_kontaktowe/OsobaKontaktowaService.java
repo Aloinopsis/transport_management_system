@@ -1,11 +1,11 @@
 package tms.modules.kontrahenci.osoby_kontaktowe;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tms.modules.kontrahenci.osoby_kontaktowe.dto.OsobaKontaktowaResponse;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -15,7 +15,7 @@ public class OsobaKontaktowaService {
     private final OsobaKontaktowaRepository repository;
     private final OsobaKontaktowaMapper mapper;
 
-    public Page<OsobaKontaktowaResponse> findAll(Pageable pageable) {
-        return repository.findAll(pageable).map(mapper::toResponse);
+    public List<OsobaKontaktowaResponse> findAll(Long fkKnt) {
+        return repository.findAllByFkKnt(fkKnt).stream().map(mapper::toResponse).toList();
     }
 }
