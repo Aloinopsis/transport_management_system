@@ -77,7 +77,7 @@ q-page
 </template>
 
 <script setup>
-import { ref, computed, defineAsyncComponent } from 'vue'
+import { ref, computed, defineAsyncComponent, watch } from 'vue'
 import { useKontrahent } from '../../composables/useKontrahent.js'
 import TmsWorkspace from '../../components/workspace/TmsWorkspace.vue'
 import KontrahenciList from './components/KontrahenciList.vue'
@@ -205,18 +205,28 @@ const detailActions = computed(() => ({
       name: 'add',
       label: 'Dodaj osobę',
       icon: 'person_add',
+      color: 'green',
       click: () => activeTabRef.value?.add?.(),
     },
     {
       name: 'edit',
       label: 'Edytuj osobę',
       icon: 'edit',
+      color: 'orange',
       click: () => activeTabRef.value?.edit?.(),
+    },
+    {
+      name: 'clone',
+      label: 'Klonuj osobę',
+      icon: 'content_copy',
+      color: 'blue',
+      click: () => activeTabRef.value?.clone?.(),
     },
     {
       name: 'delete',
       label: 'Usuń osobę',
       icon: 'delete',
+      color: 'red',
       click: () => activeTabRef.value?.remove?.(),
     },
   ],
@@ -247,6 +257,15 @@ const formTitle = computed(() => {
 
   return titles[formMode.value]
 })
+
+watch(
+  kontrahenci,
+  (list) => {
+    selectedKontrahent.value =
+      list.find((knt) => knt.id === selectedKontrahent.value?.id) ?? list[0] ?? null
+  },
+  { immediate: true },
+)
 
 function selectKontrahent(kontrahent) {
   selectedKontrahent.value = kontrahent
