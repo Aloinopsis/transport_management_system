@@ -27,6 +27,7 @@ q-page
     template(#detail-content="{ activeTab }")
       component(
         v-if="selectedKontrahent"
+        ref="activeTabRef"
         :is="getTabComponent(activeTab)"
         :kontrahent="selectedKontrahent"
       )
@@ -95,6 +96,7 @@ defineOptions({
 const { kontrahenci, error, loadKntList, refreshKntList } = useKontrahent()
 const selectedKontrahent = ref(null)
 const $q = useQuasar()
+const activeTabRef = ref(null)
 
 const actions = computed(() => [
   {
@@ -199,9 +201,24 @@ const detailActions = computed(() => ({
     },
   ],
   contacts: [
-    { name: 'add', label: 'Dodaj osobę', icon: 'person_add' },
-    { name: 'edit', label: 'Edytuj osobę', icon: 'edit' },
-    { name: 'delete', label: 'Usuń osobę', icon: 'delete' },
+    {
+      name: 'add',
+      label: 'Dodaj osobę',
+      icon: 'person_add',
+      click: () => activeTabRef.value?.add?.(),
+    },
+    {
+      name: 'edit',
+      label: 'Edytuj osobę',
+      icon: 'edit',
+      click: () => activeTabRef.value?.edit?.(),
+    },
+    {
+      name: 'delete',
+      label: 'Usuń osobę',
+      icon: 'delete',
+      click: () => activeTabRef.value?.remove?.(),
+    },
   ],
   documents: [
     { name: 'upload', label: 'Dodaj dokument', icon: 'upload_file' },
