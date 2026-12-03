@@ -47,7 +47,7 @@ public class OsobaKontaktowa {
     @Column(name = "AKTYWNY")
     private String aktywny;
 
-    @Column(name = "UWAGI")
+    @Column(name = "UWAGI", columnDefinition = "TEXT")
     private String uwagi;
 
     @CreationTimestamp
