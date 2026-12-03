@@ -42,10 +42,10 @@ public class OsobaKontaktowa {
     private String telefon;
 
     @Column(name = "TELEFON_DODATKOWY")
-    private String telefon_dodatkowy;
+    private String telefonDodatkowy;
 
     @Column(name = "AKTYWNY")
-    private String aktywny;
+    private Short aktywny;
 
     @Column(name = "UWAGI", columnDefinition = "TEXT")
     private String uwagi;
